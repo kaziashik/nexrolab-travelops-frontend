@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   ShieldCheck,
   Users,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/types";
@@ -60,6 +61,12 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Users,
     roles: ["owner"],
   },
+  {
+    href: "/automation",
+    label: "Workflow Automation",
+    icon: Zap,
+    roles: ["owner"],
+  },
 ];
 
 export const ROUTE_TITLES: Record<string, string> = {
@@ -70,7 +77,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   "/documents": "Secure Document Center",
   "/tasks": "Task Management",
   "/team": "Team & Roles",
-  "/ui-preview": "UI Component Preview",
+  "/automation": "Workflow Automation",
 };
 
 export const ROUTE_ICONS: Record<string, LucideIcon> = {
