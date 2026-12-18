@@ -210,3 +210,31 @@ export interface DeadlineItem {
   daysLeft: number;
   priority: TaskPriority;
 }
+
+export type AuditCategory =
+  | "Application"
+  | "Document"
+  | "Task"
+  | "Permission"
+  | "Team"
+  | "Client";
+
+export interface AuditEvent {
+  id: string;
+  timestamp: string;
+  actor: string;
+  action: string;
+  target: string;
+  category: AuditCategory;
+}
+
+export type NotificationKind = "approval" | "alert" | "task" | "system";
+
+export interface AppNotification {
+  id: string;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  time: string;
+  read: boolean;
+}

@@ -16,6 +16,7 @@ import { useApp } from "@/hooks/use-app-context";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ROUTE_TITLES } from "./nav-config";
+import { NotificationCenter } from "./notification-center";
 
 interface HeaderProps {
   onOpenMobileMenu: () => void;
@@ -174,6 +175,9 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
             </div>
           )}
         </div>
+
+        {/* Notification Center */}
+        <NotificationCenter />
 
         {/* User Menu */}
         <div className="relative">

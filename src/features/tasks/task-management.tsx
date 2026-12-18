@@ -28,7 +28,7 @@ import { PRIORITY_TONE, TaskDetailDrawer } from "./task-detail-drawer";
 const KANBAN_COLUMNS: TaskStatus[] = ["To Do", "In Progress", "Review", "Done"];
 
 export function TaskManagement() {
-  const { globalSearch } = useApp();
+  const { globalSearch, currentUser, logEvent } = useApp();
 
   const [tasks, setTasks] = useState<TaskItem[]>(TASKS);
   const [view, setView] = useState<"kanban" | "list" | "calendar">("kanban");
@@ -58,6 +58,13 @@ export function TaskManagement() {
   const hasFilters = Boolean(search || priorityFilter);
 
   const updateStatus = (taskId: string, status: TaskStatus) => {
+    const target = tasks.find((t) => t.id === taskId);
+    logEvent({
+      actor: currentUser.name,
+      action: `Moved task to ${status}`,
+      target: target?.title ?? taskId,
+      category: "Task",
+    });
     setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status } : t)));
     setMoveNotice(`Task moved to ${status}`);
     setTimeout(() => setMoveNotice(null), 2000);

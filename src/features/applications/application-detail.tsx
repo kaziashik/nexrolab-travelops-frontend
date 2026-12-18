@@ -38,7 +38,7 @@ const CHECKLIST_TONE: Record<ChecklistItemStatus, BadgeTone> = {
 };
 
 export function ApplicationDetail({ applicationId }: { applicationId: string }) {
-  const { currentUser, canAccessApplication } = useApp();
+  const { currentUser, canAccessApplication, logEvent } = useApp();
   const initialApp = APPLICATIONS.find((a) => a.id === applicationId);
 
   const [status, setStatus] = useState<ApplicationStatus>(
@@ -91,6 +91,12 @@ export function ApplicationDetail({ applicationId }: { applicationId: string }) 
 
   const handleAdvanceStatus = () => {
     if (!nextStatus) return;
+    logEvent({
+      actor: currentUser.name,
+      action: `Moved to ${nextStatus}`,
+      target: initialApp.referenceCode,
+      category: "Application",
+    });
     setStatus(nextStatus);
     setTimeline((prev) => [
       {

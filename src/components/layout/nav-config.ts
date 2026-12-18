@@ -3,6 +3,7 @@ import {
   CheckSquare,
   FileText,
   FolderOpen,
+  History,
   LayoutDashboard,
   ShieldCheck,
   Users,
@@ -67,6 +68,12 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Zap,
     roles: ["owner"],
   },
+  {
+    href: "/audit",
+    label: "Audit Logs",
+    icon: History,
+    roles: ["owner"],
+  },
 ];
 
 export const ROUTE_TITLES: Record<string, string> = {
@@ -78,6 +85,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   "/tasks": "Task Management",
   "/team": "Team & Roles",
   "/automation": "Workflow Automation",
+  "/audit": "Audit Logs",
 };
 
 export const ROUTE_ICONS: Record<string, LucideIcon> = {

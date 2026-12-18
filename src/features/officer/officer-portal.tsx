@@ -35,7 +35,7 @@ const DOC_STATUS_TONE: Record<DocumentReviewStatus, BadgeTone> = {
 };
 
 export function OfficerPortal() {
-  const { role, currentUser, officers, setOfficerById } = useApp();
+  const { role, currentUser, officers, setOfficerById, logEvent } = useApp();
 
   // If Agency Owner previews the Officer Portal, preview the first officer's queue by default
   const activeOfficer = role === "officer" ? currentUser : officers[0];
@@ -79,6 +79,16 @@ export function OfficerPortal() {
   const approvedDocsCount = assignedDocs.filter((d) => d.status === "Approved").length;
 
   const handleApprove = (docId: string) => {
+    const target = docs.find((d) => d.id === docId);
+    const docName = target?.name ?? docId;
+    logEvent(
+      { actor: activeOfficer.name, action: "Approved document", target: docName, category: "Document" },
+      {
+        kind: "approval",
+        title: "Document approved",
+        body: `${docName} was approved by ${activeOfficer.name}.`,
+      },
+    );
     setDocs((prev) =>
       prev.map((d) =>
         d.id === docId
@@ -107,6 +117,20 @@ export function OfficerPortal() {
       setReasonError("Please provide a clear reason (at least 5 characters).");
       return;
     }
+    const actionLabel = reasonModal.action === "Rejected" ? "Rejected document" : "Requested correction";
+    logEvent(
+      {
+        actor: activeOfficer.name,
+        action: actionLabel,
+        target: reasonModal.doc.name,
+        category: "Document",
+      },
+      {
+        kind: "alert",
+        title: reasonModal.action === "Rejected" ? "Document rejected" : "Correction requested",
+        body: `${reasonModal.doc.name}: ${reasonText.trim()}`,
+      },
+    );
     setDocs((prev) =>
       prev.map((d) =>
         d.id === reasonModal.doc.id

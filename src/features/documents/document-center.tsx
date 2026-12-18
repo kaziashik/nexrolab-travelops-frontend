@@ -33,7 +33,7 @@ const DOC_STATUS_TONE: Record<DocumentReviewStatus, BadgeTone> = {
 };
 
 export function DocumentCenter() {
-  const { role, currentUser, globalSearch, canAccessApplication } = useApp();
+  const { role, currentUser, globalSearch, canAccessApplication, logEvent } = useApp();
 
   const [docs, setDocs] = useState<DocumentItem[]>(DOCUMENTS);
   const [activeFolderId, setActiveFolderId] = useState<string>("all");
@@ -72,6 +72,15 @@ export function DocumentCenter() {
   };
 
   const updateDocStatus = (docId: string, status: DocumentReviewStatus, note?: string) => {
+    const target = docs.find((d) => d.id === docId);
+    logEvent(
+      { actor: currentUser.name, action: `Marked as ${status}`, target: target?.name ?? docId, category: "Document" },
+      {
+        kind: status === "Approved" ? "approval" : "alert",
+        title: `Document ${status.toLowerCase()}`,
+        body: `${target?.name ?? docId} is now ${status.toLowerCase()}.`,
+      },
+    );
     setDocs((prev) =>
       prev.map((d) => (d.id === docId ? { ...d, status, reviewNote: note ?? d.reviewNote } : d)),
     );
@@ -79,6 +88,7 @@ export function DocumentCenter() {
   };
 
   const handleReplace = (doc: DocumentItem) => {
+    logEvent({ actor: currentUser.name, action: "Replaced document", target: doc.name, category: "Document" });
     setDocs((prev) =>
       prev.map((d) =>
         d.id === doc.id
@@ -91,6 +101,10 @@ export function DocumentCenter() {
 
   const handleDelete = () => {
     if (!confirmDeleteDoc) return;
+    logEvent(
+      { actor: currentUser.name, action: "Deleted document", target: confirmDeleteDoc.name, category: "Document" },
+      { kind: "alert", title: "Document deleted", body: `${confirmDeleteDoc.name} was removed from the dossier.` },
+    );
     setDocs((prev) => prev.filter((d) => d.id !== confirmDeleteDoc.id));
     setConfirmDeleteDoc(null);
     setMobileDetailOpen(false);
@@ -101,6 +115,13 @@ export function DocumentCenter() {
     docId: string,
     nextPermissions: DocumentItem["permissions"],
   ) => {
+    const target = docs.find((d) => d.id === docId);
+    logEvent({
+      actor: currentUser.name,
+      action: "Updated permissions",
+      target: target?.name ?? docId,
+      category: "Permission",
+    });
     setDocs((prev) =>
       prev.map((d) => (d.id === docId ? { ...d, permissions: nextPermissions } : d)),
     );
