@@ -5,6 +5,7 @@ import {
   Calendar,
   CheckSquare,
   Columns3,
+  GripVertical,
   List,
   RefreshCw,
   RotateCcw,
@@ -35,6 +36,9 @@ export function TaskManagement() {
   const [priorityFilter, setPriorityFilter] = useState("");
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
+  const [dragOverCol, setDragOverCol] = useState<TaskStatus | null>(null);
+  const [moveNotice, setMoveNotice] = useState<string | null>(null);
 
   const effectiveQuery = (search || globalSearch).trim().toLowerCase();
 
@@ -55,6 +59,8 @@ export function TaskManagement() {
 
   const updateStatus = (taskId: string, status: TaskStatus) => {
     setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status } : t)));
+    setMoveNotice(`Task moved to ${status}`);
+    setTimeout(() => setMoveNotice(null), 2000);
   };
 
   const updatePriority = (taskId: string, priority: TaskPriority) => {
@@ -148,7 +154,8 @@ export function TaskManagement() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {moveNotice && <Badge tone="success">{moveNotice}</Badge>}
           <Button
             variant="outline"
             size="sm"
@@ -257,14 +264,32 @@ export function TaskManagement() {
           onRowClick={(row) => setSelectedTaskId(row.id)}
         />
       ) : (
-        /* Kanban Board */
+        /* Kanban Board with Drag & Drop */
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {KANBAN_COLUMNS.map((col) => {
             const colTasks = filteredTasks.filter((t) => t.status === col);
+            const isDropTarget = dragOverCol === col;
             return (
               <div
                 key={col}
-                className="flex flex-col rounded-xl border border-border bg-surface-muted/60 p-3"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOverCol(col);
+                }}
+                onDragLeave={() => setDragOverCol((prev) => (prev === col ? null : prev))}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const taskId = e.dataTransfer.getData("text/plain") || draggedTaskId;
+                  if (taskId) updateStatus(taskId, col);
+                  setDraggedTaskId(null);
+                  setDragOverCol(null);
+                }}
+                className={cn(
+                  "flex flex-col rounded-xl border p-3 transition-colors",
+                  isDropTarget
+                    ? "border-primary bg-primary-soft/40"
+                    : "border-border bg-surface-muted/60",
+                )}
               >
                 <div className="mb-3 flex items-center justify-between px-1">
                   <h2 className="text-xs font-semibold uppercase tracking-wide text-secondary">
@@ -273,20 +298,46 @@ export function TaskManagement() {
                   <Badge tone="neutral">{colTasks.length}</Badge>
                 </div>
 
-                <div className="space-y-2.5">
+                <div className="min-h-24 space-y-2.5">
                   {colTasks.map((task) => {
                     const done = task.subtasks.filter((s) => s.completed).length;
+                    const isDragging = draggedTaskId === task.id;
                     return (
-                      <button
+                      <div
                         key={task.id}
-                        type="button"
+                        draggable
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData("text/plain", task.id);
+                          setDraggedTaskId(task.id);
+                        }}
+                        onDragEnd={() => {
+                          setDraggedTaskId(null);
+                          setDragOverCol(null);
+                        }}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => setSelectedTaskId(task.id)}
-                        className="w-full rounded-xl border border-border bg-surface p-3.5 text-left shadow-card transition-colors hover:border-primary/50"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setSelectedTaskId(task.id);
+                          }
+                        }}
+                        className={cn(
+                          "w-full cursor-grab rounded-xl border border-border bg-surface p-3.5 text-left shadow-card transition-all hover:border-primary/50 active:cursor-grabbing",
+                          isDragging && "opacity-50",
+                        )}
                       >
                         <div className="mb-2 flex items-center justify-between gap-2">
-                          <Badge tone={PRIORITY_TONE[task.priority]} dot>
-                            {task.priority}
-                          </Badge>
+                          <div className="flex items-center gap-1.5">
+                            <GripVertical
+                              className="h-3.5 w-3.5 text-muted"
+                              aria-hidden="true"
+                            />
+                            <Badge tone={PRIORITY_TONE[task.priority]} dot>
+                              {task.priority}
+                            </Badge>
+                          </div>
                           <span className="inline-flex items-center gap-1 text-[11px] text-muted">
                             <Calendar className="h-3 w-3" aria-hidden="true" />
                             {task.dueDate}
@@ -314,7 +365,7 @@ export function TaskManagement() {
                             {done}/{task.subtasks.length}
                           </span>
                         </div>
-                      </button>
+                      </div>
                     );
                   })}
                 </div>
