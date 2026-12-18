@@ -4,7 +4,7 @@ A multi-tenant B2B CRM and visa operations frontend for travel agencies. It mana
 
 ## Links
 
-- **GitHub repository:** _add link here_
+- **GitHub repository:** [https://github.com/kaziashik/nexrolab-travelops-frontend](https://github.com/kaziashik/nexrolab-travelops-frontend)
 - **Live demo (Vercel):** [https://travelops-six.vercel.app](https://travelops-six.vercel.app)
 - **Design reference:** [TravelOps Figma](https://www.figma.com/design/oew5IvXOomNpGJaVJDNKJF/TravelOps-Enterprise-SaaS-Platform)
 
