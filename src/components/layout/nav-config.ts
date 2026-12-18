@@ -54,6 +54,12 @@ export const NAV_ITEMS: NavItem[] = [
     icon: CheckSquare,
     roles: ["owner"],
   },
+  {
+    href: "/team",
+    label: "Team & Roles",
+    icon: Users,
+    roles: ["owner"],
+  },
 ];
 
 export const ROUTE_TITLES: Record<string, string> = {
@@ -63,6 +69,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   "/applications": "Visa Applications",
   "/documents": "Secure Document Center",
   "/tasks": "Task Management",
+  "/team": "Team & Roles",
   "/ui-preview": "UI Component Preview",
 };
 

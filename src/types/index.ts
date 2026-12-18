@@ -186,6 +186,7 @@ export interface TaskItem {
   dueDate: string;
   applicationId?: string;
   clientName?: string;
+  dependsOn?: string[];
   subtasks: TaskSubtask[];
 }
 

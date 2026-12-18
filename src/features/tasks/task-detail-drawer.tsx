@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, CheckSquare, User } from "lucide-react";
+import { Calendar, CheckSquare, GitBranch, User } from "lucide-react";
 import type { TaskItem, TaskPriority, TaskStatus } from "@/types";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/avatar";
@@ -18,8 +18,10 @@ export const PRIORITY_TONE: Record<TaskPriority, BadgeTone> = {
 
 interface TaskDetailDrawerProps {
   task: TaskItem | null;
+  allTasks: TaskItem[];
   open: boolean;
   onClose: () => void;
+  onSelectTask: (taskId: string) => void;
   onUpdateStatus: (taskId: string, status: TaskStatus) => void;
   onUpdatePriority: (taskId: string, priority: TaskPriority) => void;
   onToggleSubtask: (taskId: string, subtaskId: string) => void;
@@ -27,8 +29,10 @@ interface TaskDetailDrawerProps {
 
 export function TaskDetailDrawer({
   task,
+  allTasks,
   open,
   onClose,
+  onSelectTask,
   onUpdateStatus,
   onUpdatePriority,
   onToggleSubtask,
@@ -108,6 +112,39 @@ export function TaskDetailDrawer({
             </div>
           </div>
         </dl>
+
+        {/* Dependencies */}
+        {task.dependsOn && task.dependsOn.length > 0 && (
+          <div className="space-y-2.5">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <GitBranch className="h-4 w-4 text-primary" aria-hidden="true" />
+              Task Dependencies
+            </h3>
+            <ul className="space-y-2">
+              {task.dependsOn.map((depId) => {
+                const dep = allTasks.find((t) => t.id === depId);
+                if (!dep) return null;
+                const resolved = dep.status === "Done";
+                return (
+                  <li key={dep.id}>
+                    <button
+                      type="button"
+                      onClick={() => onSelectTask(dep.id)}
+                      className="flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-surface p-2.5 text-left text-xs transition-colors hover:bg-surface-muted"
+                    >
+                      <span className="truncate font-medium text-foreground">
+                        {dep.title}
+                      </span>
+                      <Badge tone={resolved ? "success" : "warning"} dot>
+                        {resolved ? "Resolved" : `Blocked (${dep.status})`}
+                      </Badge>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
 
         {/* Subtasks */}
         <div className="space-y-3">

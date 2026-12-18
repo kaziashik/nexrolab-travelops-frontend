@@ -31,7 +31,7 @@ export function TaskManagement() {
   const { globalSearch } = useApp();
 
   const [tasks, setTasks] = useState<TaskItem[]>(TASKS);
-  const [view, setView] = useState<"kanban" | "list">("kanban");
+  const [view, setView] = useState<"kanban" | "list" | "calendar">("kanban");
   const [search, setSearch] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
@@ -187,6 +187,19 @@ export function TaskManagement() {
               <List className="h-3.5 w-3.5" aria-hidden="true" />
               List
             </button>
+            <button
+              type="button"
+              onClick={() => setView("calendar")}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                view === "calendar"
+                  ? "bg-primary text-white"
+                  : "text-secondary hover:text-foreground",
+              )}
+            >
+              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+              Calendar
+            </button>
           </div>
         </div>
       </div>
@@ -263,6 +276,56 @@ export function TaskManagement() {
           rowKey={(row) => row.id}
           onRowClick={(row) => setSelectedTaskId(row.id)}
         />
+      ) : view === "calendar" ? (
+        <Card>
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-foreground">December 2026</h2>
+              <p className="text-xs text-muted">Click any scheduled task to inspect details &amp; dependencies</p>
+            </div>
+            <Badge tone="primary">{filteredTasks.length} scheduled</Badge>
+          </div>
+          <div className="grid grid-cols-7 gap-2 text-center text-xs font-semibold text-muted">
+            {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+              <div key={d} className="py-1">
+                {d}
+              </div>
+            ))}
+          </div>
+          <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-7">
+            {Array.from({ length: 31 }, (_, i) => {
+              const day = i + 1;
+              const iso = `2026-12-${String(day).padStart(2, "0")}`;
+              const dayTasks = filteredTasks.filter((t) => t.dueDate === iso);
+              return (
+                <div
+                  key={iso}
+                  className={cn(
+                    "min-h-24 rounded-lg border p-2 text-left",
+                    day === 18
+                      ? "border-primary bg-primary-soft/30"
+                      : "border-border bg-surface",
+                  )}
+                >
+                  <p className="text-xs font-semibold text-muted">{day}</p>
+                  <div className="mt-1 space-y-1">
+                    {dayTasks.map((task) => (
+                      <button
+                        key={task.id}
+                        type="button"
+                        onClick={() => setSelectedTaskId(task.id)}
+                        className="block w-full truncate rounded bg-primary-soft px-1.5 py-1 text-left text-[11px] font-medium text-primary hover:bg-blue-100"
+                        title={task.title}
+                      >
+                        {task.title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
       ) : (
         /* Kanban Board with Drag & Drop */
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -377,8 +440,10 @@ export function TaskManagement() {
 
       <TaskDetailDrawer
         task={selectedTask}
+        allTasks={tasks}
         open={Boolean(selectedTask)}
         onClose={() => setSelectedTaskId(null)}
+        onSelectTask={(id) => setSelectedTaskId(id)}
         onUpdateStatus={updateStatus}
         onUpdatePriority={updatePriority}
         onToggleSubtask={toggleSubtask}

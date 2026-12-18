@@ -12,6 +12,7 @@ export const TASKS: TaskItem[] = [
     dueDate: "2026-12-20",
     applicationId: "app-101",
     clientName: "Amara Okafor",
+    dependsOn: ["tsk-08"],
     subtasks: [
       { id: "st-01-1", title: "Verify CoS reference number on SMS portal", completed: true },
       { id: "st-01-2", title: "Confirm IELTS UKVI TRF online", completed: false },
@@ -29,6 +30,7 @@ export const TASKS: TaskItem[] = [
     dueDate: "2026-12-22",
     applicationId: "app-102",
     clientName: "Lucas Almeida",
+    dependsOn: ["tsk-01"],
     subtasks: [
       { id: "st-02-1", title: "Check BRL-to-CAD conversion rate", completed: true },
       { id: "st-02-2", title: "Confirm bank letterhead & stamp", completed: true },
@@ -94,6 +96,7 @@ export const TASKS: TaskItem[] = [
     dueDate: "2026-12-21",
     applicationId: "app-103",
     clientName: "Priya Raman",
+    dependsOn: ["tsk-01"],
     subtasks: [
       { id: "st-06-1", title: "Check UKVI portal status daily", completed: true },
       { id: "st-06-2", title: "Send eVisa onboarding checklist to client", completed: false },
